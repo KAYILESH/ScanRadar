@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Cell,
   Pie,
@@ -22,16 +22,13 @@ interface Props {
 }
 
 const PLATFORM_COLORS: Record<string, string> = {
-  GitHub: "#FF6B00",
-  Reddit: "#FF0033",
-  Twitter: "#FF3300",
+  GitHub:    "#FF6B00",
+  Reddit:    "#FF0033",
+  Twitter:   "#FF3300",
   Instagram: "#FF4D6D",
-  Medium: "#FF8C00",
   Pinterest: "#FF2D55",
-  Behance: "#FF6347",
 };
 
-// Count how many times each platform was FOUND across all scans
 function buildPieData(scans: ScanEntry[]) {
   const counts: Record<string, number> = {};
   scans.forEach((scan) => {
@@ -54,21 +51,22 @@ const renderActiveShape = (props: any) => {
   const { cx, cy, innerRadius, outerRadius, startAngle, endAngle, fill, payload, value } = props;
   return (
     <g>
-      <text x={cx} y={cy} dy={-8} textAnchor="middle" fill="#ffffff" className="text-xl font-bold">
+      {/* Light-theme center text */}
+      <text x={cx} y={cy} dy={-8} textAnchor="middle" fill="#0F172A"
+        fontSize={22} fontWeight={700}>
         {value}
       </text>
-      <text x={cx} y={cy} dy={16} textAnchor="middle" fill="#888" className="text-xs">
+      <text x={cx} y={cy} dy={14} textAnchor="middle" fill="#64748B" fontSize={12}>
         {payload.name}
       </text>
       <Sector
-        cx={cx}
-        cy={cy}
+        cx={cx} cy={cy}
         innerRadius={innerRadius}
         outerRadius={outerRadius + 8}
         startAngle={startAngle}
         endAngle={endAngle}
         fill={fill}
-        style={{ filter: `drop-shadow(0px 0px 10px ${fill})` }}
+        style={{ filter: `drop-shadow(0px 0px 8px ${fill}60)` }}
       />
     </g>
   );
@@ -76,17 +74,19 @@ const renderActiveShape = (props: any) => {
 
 export default function ExposureLevelChart({ scans }: Props) {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [mounted, setMounted] = useState(false);
+
+  // ── Only render chart client-side to avoid -1 width/height error ────────────
+  useEffect(() => { setMounted(true); }, []);
+
   const data = buildPieData(scans);
   const hasData = data.length > 0;
 
-  const onPieEnter = (_: any, index: number) => {
-    setActiveIndex(index);
-  };
-
   return (
-    <div className="glass rounded-2xl p-6 h-[400px] flex flex-col relative overflow-hidden group">
+    <div className="glass rounded-2xl p-6 flex flex-col relative overflow-hidden group"
+      style={{ height: 400 }}>
       {/* Background Glow */}
-      <div className="absolute -right-20 -top-20 h-40 w-40 rounded-full bg-secondary/10 blur-[50px] transition-all duration-500 group-hover:bg-secondary/20" />
+      <div className="absolute -right-20 -top-20 h-40 w-40 rounded-full bg-secondary/10 blur-[50px] transition-all duration-500 group-hover:bg-secondary/15" />
 
       <div className="mb-4 relative z-10">
         <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
@@ -111,65 +111,63 @@ export default function ExposureLevelChart({ scans }: Props) {
           </div>
         </div>
       ) : (
-        <div className="flex-1 min-h-0 relative z-10">
-          <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
-              <defs>
-                {data.map((entry, index) => (
-                  <filter id={`glow-${index}`} key={index}>
-                    <feGaussianBlur stdDeviation="3" result="coloredBlur" />
-                    <feMerge>
-                      <feMergeNode in="coloredBlur" />
-                      <feMergeNode in="SourceGraphic" />
-                    </feMerge>
-                  </filter>
-                ))}
-              </defs>
-              {/* @ts-ignore Recharts typing */}
-              <Pie
-                activeIndex={activeIndex}
-                activeShape={renderActiveShape}
-                onMouseEnter={onPieEnter}
-                data={data}
-                cx="50%"
-                cy="50%"
-                innerRadius={70}
-                outerRadius={100}
-                paddingAngle={5}
-                dataKey="value"
-                stroke="none"
-                animationBegin={200}
-                animationDuration={1000}
-                animationEasing="ease-out"
-              >
-                {data.map((entry, index) => (
-                  <Cell
-                    key={`cell-${index}`}
-                    fill={entry.color}
-                    style={{ filter: `url(#glow-${index})` }}
-                    className="transition-all duration-300"
-                  />
-                ))}
-              </Pie>
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: "rgba(10, 10, 10, 0.9)",
-                  backdropFilter: "blur(12px)",
-                  border: "1px solid rgba(255,255,255,0.05)",
-                  borderRadius: "12px",
-                  color: "#ffffff",
-                }}
-                itemStyle={{ color: "#ffffff" }}
-                cursor={{ fill: "transparent" }}
-              />
-              <Legend
-                verticalAlign="bottom"
-                height={36}
-                formatter={(value) => <span className="text-foreground text-sm font-medium">{value}</span>}
-                iconType="circle"
-              />
-            </PieChart>
-          </ResponsiveContainer>
+        <div className="flex-1 relative z-10" style={{ minHeight: 0 }}>
+          {mounted && (
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  activeIndex={activeIndex}
+                  activeShape={renderActiveShape}
+                  onMouseEnter={(_: any, index: number) => setActiveIndex(index)}
+                  data={data}
+                  cx="50%"
+                  cy="47%"
+                  innerRadius={65}
+                  outerRadius={95}
+                  paddingAngle={4}
+                  dataKey="value"
+                  stroke="none"
+                  animationBegin={200}
+                  animationDuration={1000}
+                  animationEasing="ease-out"
+                >
+                  {data.map((entry, index) => (
+                    <Cell
+                      key={`cell-${index}`}
+                      fill={entry.color}
+                      className="transition-all duration-300"
+                    />
+                  ))}
+                </Pie>
+
+                {/* Light-theme tooltip */}
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: "#ffffff",
+                    backdropFilter: "blur(12px)",
+                    border: "1px solid rgba(0,0,0,0.08)",
+                    borderRadius: "12px",
+                    color: "#0F172A",
+                    boxShadow: "0 4px 20px rgba(0,0,0,0.08)",
+                  }}
+                  itemStyle={{ color: "#0F172A" }}
+                  cursor={{ fill: "transparent" }}
+                />
+
+                <Legend
+                  verticalAlign="bottom"
+                  height={36}
+                  formatter={(value) => (
+                    <span style={{ color: "#64748B", fontSize: 13, fontWeight: 500 }}>
+                      {value}
+                    </span>
+                  )}
+                  iconType="circle"
+                  iconSize={8}
+                />
+              </PieChart>
+            </ResponsiveContainer>
+          )}
         </div>
       )}
     </div>

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -16,9 +16,14 @@ import {
   Clock,
   ChevronDown,
   ChevronUp,
+  Mail,
+  Fingerprint,
+  Phone,
 } from "lucide-react";
 import Sidebar from "@/frontend/components/layout/Sidebar";
 import TopHeader from "@/frontend/components/layout/TopHeader";
+import IdentityScanTab from "@/frontend/components/dashboard/IdentityScanTab";
+import PhoneScanTab from "@/frontend/components/dashboard/PhoneScanTab";
 import toast from "react-hot-toast";
 
 interface ScanResult {
@@ -48,12 +53,13 @@ const platformIcons: Record<string, React.ReactNode> = {
 };
 
 export default function ScansContent({ user, pastScans }: Props) {
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [username, setUsername] = useState("");
-  const [isScanning, setIsScanning] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [results, setResults] = useState<ScanResult[] | null>(null);
-  const [history, setHistory] = useState<PastScan[]>(pastScans);
+  const [sidebarOpen, setSidebarOpen]   = useState(false);
+  const [activeTab, setActiveTab]       = useState<"username" | "identity" | "phone">("username");
+  const [username, setUsername]         = useState("");
+  const [isScanning, setIsScanning]     = useState(false);
+  const [progress, setProgress]         = useState(0);
+  const [results, setResults]           = useState<ScanResult[] | null>(null);
+  const [history, setHistory]           = useState<PastScan[]>(pastScans);
   const [expandedScan, setExpandedScan] = useState<string | null>(null);
 
   const handleScan = async (e: React.FormEvent) => {
@@ -155,15 +161,53 @@ export default function ScansContent({ user, pastScans }: Props) {
             transition={{ duration: 0.5 }}
             className="space-y-8"
           >
-            {/* Header */}
+            {/* ── Tab Header ──────────────────────────────────────────────── */}
             <div>
-              <h1 className="text-2xl font-bold text-foreground sm:text-3xl">
-                Username Scanner
-              </h1>
+              <h1 className="text-2xl font-bold text-foreground sm:text-3xl">Scanner</h1>
               <p className="mt-1 text-sm text-muted-foreground">
-                Search across multiple platforms to find exposed digital footprints linked to a specific username.
+                Search for exposed usernames or scan your email identity across platforms.
               </p>
+
+              {/* Tab Toggle */}
+              <div className="mt-4 inline-flex rounded-xl border border-black/10 bg-black/5 p-1 gap-1">
+                <button
+                  onClick={() => setActiveTab("username")}
+                  className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-all duration-200 ${
+                    activeTab === "username"
+                      ? "bg-white text-foreground shadow-sm ring-1 ring-black/10"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  <Fingerprint className="h-4 w-4" />
+                  Username Scan
+                </button>
+                <button
+                  onClick={() => setActiveTab("identity")}
+                  className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-all duration-200 ${
+                    activeTab === "identity"
+                      ? "bg-white text-foreground shadow-sm ring-1 ring-black/10"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  <Mail className="h-4 w-4" />
+                  Identity Scan
+                </button>
+                <button
+                  onClick={() => setActiveTab("phone")}
+                  className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-all duration-200 ${
+                    activeTab === "phone"
+                      ? "bg-white text-foreground shadow-sm ring-1 ring-black/10"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  <Phone className="h-4 w-4" />
+                  Mobile Number
+                </button>
+              </div>
             </div>
+
+            {/* ── Username Scan Tab ────────────────────────────────────────── */}
+            {activeTab === "username" && (<>
 
             {/* Search Form */}
             <form onSubmit={handleScan} className="relative max-w-2xl">
@@ -417,6 +461,15 @@ export default function ScansContent({ user, pastScans }: Props) {
                 </div>
               )}
             </div>
+
+            </>)}
+
+            {/* ── Identity Scan Tab ──────────────────────────────────────── */}
+            {activeTab === "identity" && <IdentityScanTab />}
+
+            {/* ── Phone Scan Tab ─────────────────────────────────────────── */}
+            {activeTab === "phone" && <PhoneScanTab />}
+
           </motion.div>
         </main>
       </div>

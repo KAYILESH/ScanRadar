@@ -1,6 +1,6 @@
-﻿"use client";
+"use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import type { User as SupabaseUser } from "@supabase/supabase-js";
 import {
@@ -106,12 +106,18 @@ function buildBarData(scans: ScanRow[]) {
 const CustomTooltip = ({ active, payload, label }: any) => {
   if (active && payload && payload.length) {
     return (
-      <div className="glass rounded-xl p-3 border border-black/10 shadow-xl">
-        <p className="text-foreground text-sm font-semibold mb-2">{label}</p>
+      <div style={{
+        background: "#ffffff",
+        border: "1px solid rgba(0,0,0,0.08)",
+        borderRadius: 12,
+        padding: "10px 14px",
+        boxShadow: "0 4px 20px rgba(0,0,0,0.08)",
+      }}>
+        <p style={{ color: "#0F172A", fontWeight: 600, fontSize: 13, marginBottom: 6 }}>{label}</p>
         {payload.map((entry: any, index: number) => (
-          <p key={index} className="text-sm flex items-center gap-2" style={{ color: entry.color }}>
-            <span className="w-2 h-2 rounded-full" style={{ backgroundColor: entry.color }} />
-            {entry.name}: <span className="font-bold text-white">{entry.value}</span>
+          <p key={index} style={{ fontSize: 13, display: "flex", alignItems: "center", gap: 6, color: entry.color }}>
+            <span style={{ width: 8, height: 8, borderRadius: "50%", backgroundColor: entry.color, display: "inline-block" }} />
+            {entry.name}: <span style={{ fontWeight: 700, color: "#0F172A" }}>{entry.value}</span>
           </p>
         ))}
       </div>
@@ -129,6 +135,8 @@ const EmptyChart = ({ message }: { message: string }) => (
 
 export default function AnalyticsContent({ user, initialScans, initialRiskScores }: Props) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { setMounted(true); }, []);
 
   const hasScans = initialScans.length > 0;
   const hasRisk = initialRiskScores.length > 1; // Need 2+ points for a meaningful trend
@@ -205,21 +213,23 @@ export default function AnalyticsContent({ user, initialScans, initialRiskScores
                   <EmptyChart message="Save your risk score at least twice to see your trend over time." />
                 ) : (
                   <div className="flex-1 min-h-0 relative z-10">
+                    {mounted && (
                     <ResponsiveContainer width="100%" height="100%">
                       <AreaChart data={riskData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                         <defs>
                           <linearGradient id="colorScore" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="#FF0033" stopOpacity={0.4} />
+                            <stop offset="5%" stopColor="#FF0033" stopOpacity={0.25} />
                             <stop offset="95%" stopColor="#FF0033" stopOpacity={0} />
                           </linearGradient>
                         </defs>
-                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
-                        <XAxis dataKey="date" stroke="#666" fontSize={12} tickLine={false} axisLine={false} dy={10} />
-                        <YAxis stroke="#666" fontSize={12} tickLine={false} axisLine={false} dx={-10} domain={[0, 100]} />
-                        <Tooltip content={<CustomTooltip />} cursor={{ stroke: "rgba(255,255,255,0.1)", strokeWidth: 1 }} />
-                        <Area type="monotone" dataKey="score" name="Risk Score" stroke="#FF0033" strokeWidth={3} fillOpacity={1} fill="url(#colorScore)" animationDuration={1500} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.06)" vertical={false} />
+                        <XAxis dataKey="date" stroke="#94a3b8" fontSize={12} tickLine={false} axisLine={false} dy={10} />
+                        <YAxis stroke="#94a3b8" fontSize={12} tickLine={false} axisLine={false} dx={-10} domain={[0, 100]} />
+                        <Tooltip content={<CustomTooltip />} cursor={{ stroke: "rgba(0,0,0,0.08)", strokeWidth: 1 }} />
+                        <Area type="monotone" dataKey="score" name="Risk Score" stroke="#FF0033" strokeWidth={2.5} fillOpacity={1} fill="url(#colorScore)" animationDuration={1200} />
                       </AreaChart>
                     </ResponsiveContainer>
+                    )}
                   </div>
                 )}
               </motion.div>
@@ -241,6 +251,7 @@ export default function AnalyticsContent({ user, initialScans, initialRiskScores
                   <EmptyChart message="No exposed profiles found yet. Perform scans to see platform distribution." />
                 ) : (
                   <div className="flex-1 min-h-0 relative z-10">
+                    {mounted && (
                     <ResponsiveContainer width="100%" height="100%">
                       <PieChart>
                         <Pie data={pieData} cx="50%" cy="50%" innerRadius={60} outerRadius={100} paddingAngle={5} dataKey="value" stroke="none" animationBegin={200} animationDuration={1000} animationEasing="ease-out">
@@ -249,9 +260,10 @@ export default function AnalyticsContent({ user, initialScans, initialRiskScores
                           ))}
                         </Pie>
                         <Tooltip content={<CustomTooltip />} />
-                        <Legend verticalAlign="bottom" height={36} formatter={(value) => <span className="text-foreground text-sm">{value}</span>} iconType="circle" />
+                        <Legend verticalAlign="bottom" height={36} formatter={(value) => <span style={{ color: "#64748B", fontSize: 13 }}>{value}</span>} iconType="circle" iconSize={8} />
                       </PieChart>
                     </ResponsiveContainer>
+                    )}
                   </div>
                 )}
               </motion.div>
@@ -277,15 +289,17 @@ export default function AnalyticsContent({ user, initialScans, initialRiskScores
                   <EmptyChart message="No scan history yet. Your monthly scan activity will appear here." />
                 ) : (
                   <div className="flex-1 min-h-0 relative z-10">
+                    {mounted && (
                     <ResponsiveContainer width="100%" height="100%">
                       <LineChart data={timelineData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
-                        <XAxis dataKey="date" stroke="#666" fontSize={12} tickLine={false} axisLine={false} dy={10} />
-                        <YAxis stroke="#666" fontSize={12} tickLine={false} axisLine={false} dx={-10} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.06)" vertical={false} />
+                        <XAxis dataKey="date" stroke="#94a3b8" fontSize={12} tickLine={false} axisLine={false} dy={10} />
+                        <YAxis stroke="#94a3b8" fontSize={12} tickLine={false} axisLine={false} dx={-10} />
                         <Tooltip content={<CustomTooltip />} />
-                        <Line type="monotone" dataKey="exposures" name="Scans" stroke="#FF3300" strokeWidth={4} dot={{ r: 4, fill: "#111827", strokeWidth: 2, stroke: "#FF3300" }} activeDot={{ r: 8, fill: "#FF3300", stroke: "none" }} animationDuration={1500} />
+                        <Line type="monotone" dataKey="exposures" name="Scans" stroke="#FF3300" strokeWidth={3} dot={{ r: 4, fill: "#ffffff", strokeWidth: 2, stroke: "#FF3300" }} activeDot={{ r: 7, fill: "#FF3300", stroke: "none" }} animationDuration={1200} />
                       </LineChart>
                     </ResponsiveContainer>
+                    )}
                   </div>
                 )}
               </motion.div>
@@ -307,17 +321,19 @@ export default function AnalyticsContent({ user, initialScans, initialRiskScores
                   <EmptyChart message="No platform data yet. Scan usernames to see found vs. not found by platform." />
                 ) : (
                   <div className="flex-1 min-h-0 relative z-10">
+                    {mounted && (
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={barData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
-                        <XAxis dataKey="platform" stroke="#666" fontSize={11} tickLine={false} axisLine={false} dy={10} />
-                        <YAxis stroke="#666" fontSize={12} tickLine={false} axisLine={false} dx={-10} />
-                        <Tooltip content={<CustomTooltip />} cursor={{ fill: "rgba(255,255,255,0.05)" }} />
-                        <Legend verticalAlign="top" height={36} iconType="circle" wrapperStyle={{ paddingBottom: "20px" }} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.06)" vertical={false} />
+                        <XAxis dataKey="platform" stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} dy={10} />
+                        <YAxis stroke="#94a3b8" fontSize={12} tickLine={false} axisLine={false} dx={-10} />
+                        <Tooltip content={<CustomTooltip />} cursor={{ fill: "rgba(0,0,0,0.04)" }} />
+                        <Legend verticalAlign="top" height={36} iconType="circle" iconSize={8} formatter={(v) => <span style={{ color: "#64748B", fontSize: 13 }}>{v}</span>} wrapperStyle={{ paddingBottom: "20px" }} />
                         <Bar dataKey="found" name="Exposed" stackId="a" fill="#FF0033" radius={[0, 0, 4, 4]} animationDuration={1000} />
                         <Bar dataKey="notFound" name="Secure" stackId="a" fill="#FF6B00" radius={[4, 4, 0, 0]} animationDuration={1000} />
                       </BarChart>
                     </ResponsiveContainer>
+                    )}
                   </div>
                 )}
               </motion.div>

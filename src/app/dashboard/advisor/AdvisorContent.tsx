@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -456,8 +456,24 @@ export default function AdvisorContent({ user }: { user: SupabaseUser }) {
 
       const data = await res.json();
 
-      // Always use reply if present — server now always returns one (even in demo mode)
-      const reply = data.reply || "I'm having trouble connecting right now. Please try again in a moment.";
+      // If the API returned an error, display it in the chat — no demo fallback
+      if (!res.ok || data.error) {
+        const errMsg = data.error || `API error ${res.status}`;
+        console.error("[Advisor] OpenRouter error:", errMsg);
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `err-${Date.now()}`,
+            role: "assistant",
+            content: `⚠️ **OpenRouter Error**\n\n${errMsg}`,
+            timestamp: new Date(),
+            parsed: null,
+          },
+        ]);
+        return;
+      }
+
+      const reply = data.reply || "No response received from the AI.";
       const parsed = tryParseAnalysis(reply);
 
       setMessages((prev) => [
@@ -470,22 +486,16 @@ export default function AdvisorContent({ user }: { user: SupabaseUser }) {
           parsed,
         },
       ]);
-
-      // Subtle info toast if running in demo mode (no red error)
-      if (data.isDemo) {
-        toast("💡 Demo mode active — add OPENROUTER_API_KEY to .env.local for live AI", {
-          duration: 4000,
-          style: { background: "#1a1a1a", color: "#999", fontSize: "12px" },
-        });
-      }
-    } catch {
-      // Network error — show gentle message in chat instead of red toast
+    } catch (networkErr: any) {
+      // Network/fetch error — show actual error, not a generic message
+      const errDetail = networkErr?.message || "Network error";
+      console.error("[Advisor] Fetch failed:", errDetail);
       setMessages((prev) => [
         ...prev,
         {
           id: `err-${Date.now()}`,
           role: "assistant",
-          content: "I'm having trouble connecting right now. Please check your internet connection and try again.",
+          content: `⚠️ **Connection Error**\n\n${errDetail}\n\nPlease check your internet connection and try again.`,
           timestamp: new Date(),
           parsed: null,
         },
@@ -569,7 +579,7 @@ export default function AdvisorContent({ user }: { user: SupabaseUser }) {
                 <h1 className="text-xl font-bold text-foreground">AI Privacy Advisor</h1>
                 <p className="text-xs text-muted-foreground flex items-center gap-1">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 inline-block" />
-                  ScanAI Online — Gemini Flash Powered
+                  ScanAI Online — Free Tier AI (Auto-Select)
                 </p>
               </div>
             </div>
