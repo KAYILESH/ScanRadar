@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Cell,
   Pie,
@@ -72,6 +72,10 @@ const renderActiveShape = (props: any) => {
   );
 };
 
+// Cast Pie to any to allow activeIndex/activeShape props that exist at runtime
+// but are missing from recharts type definitions in this version.
+const PieAny = Pie as any;
+
 export default function ExposureLevelChart({ scans }: Props) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [mounted, setMounted] = useState(false);
@@ -115,7 +119,7 @@ export default function ExposureLevelChart({ scans }: Props) {
           {mounted && (
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
-                <Pie
+                <PieAny
                   activeIndex={activeIndex}
                   activeShape={renderActiveShape}
                   onMouseEnter={(_: any, index: number) => setActiveIndex(index)}
@@ -138,7 +142,7 @@ export default function ExposureLevelChart({ scans }: Props) {
                       className="transition-all duration-300"
                     />
                   ))}
-                </Pie>
+                </PieAny>
 
                 {/* Light-theme tooltip */}
                 <Tooltip

@@ -262,7 +262,7 @@ export default function SettingsContent({ user, profile }: Props) {
                           <div className="relative shrink-0">
                             <div
                               className="h-24 w-24 rounded-full overflow-hidden ring-4 shadow-lg flex items-center justify-center"
-                              style={{ backgroundColor: bgHex, ringColor: bgHex }}>
+                              style={{ backgroundColor: bgHex, '--tw-ring-color': bgHex } as React.CSSProperties}>
                               <img
                                 src={avatarUrl}
                                 alt={avatarCfg.gender + " avatar"}
