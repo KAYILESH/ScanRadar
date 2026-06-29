@@ -254,7 +254,7 @@ export async function POST(request: Request) {
     // ── Try fallback chain — no demo fallback ──────────────────────────────────
     const { reply, model: usedModel } = await callOpenRouter(messages);
     console.log(`[Advisor POST] Success using model: ${usedModel}`);
-    await saveMessages(supabase, userId, userMessage, reply);
+    await saveMessages(supabase, userId!, userMessage, reply);
     return NextResponse.json({ reply, isDemo: false, model: usedModel });
   } catch (err: any) {
     console.error("[Advisor POST] Error:", err.message);
