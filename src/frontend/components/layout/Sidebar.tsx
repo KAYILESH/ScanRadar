@@ -26,16 +26,18 @@ const navItems = [
   { name: "AI Advisor", icon: Sparkles, href: "/dashboard/advisor" },
   { name: "Scans", icon: Search, href: "/dashboard/scans" },
   { name: "Risk Score", icon: ShieldAlert, href: "/dashboard/risk" },
-  { name: "Deletion Center", icon: Trash2, href: "/dashboard/deletions" },
+  // { name: "Deletion Center", icon: Trash2, href: "/dashboard/deletions" }, // TODO: re-enable when ready
   { name: "Notifications", icon: Bell, href: "/dashboard/notifications" },
   { name: "Settings", icon: Settings, href: "/dashboard/settings" },
 ];
 
-// ── Sidebar Profile (fetches emoji + name live) ───────────────────────────────
+// ── Sidebar Profile (fetches avatar_config + name live) ───────────────────────
 function SidebarProfile() {
   const supabase = createClient();
   const [profile, setProfile] = useState<{
-    full_name?: string; avatar_emoji?: string; email?: string;
+    full_name?: string;
+    avatar_config?: { gender: "male" | "female"; bgColor: string };
+    email?: string;
   } | null>(null);
 
   useEffect(() => {
@@ -44,24 +46,25 @@ function SidebarProfile() {
       if (!user) return;
       const { data } = await supabase
         .from("profiles")
-        .select("full_name, avatar_emoji")
+        .select("full_name, avatar_config")
         .eq("id", user.id)
         .single();
       setProfile({
-        full_name:    data?.full_name,
-        avatar_emoji: data?.avatar_emoji,
-        email:        user.email,
+        full_name:     data?.full_name,
+        avatar_config: data?.avatar_config,
+        email:         user.email,
       });
     })();
   }, []);
 
-  const emoji = profile?.avatar_emoji || "👤";
-  const name  = profile?.full_name || profile?.email?.split("@")[0] || "My Profile";
+  const gender    = profile?.avatar_config?.gender ?? "male";
+  const avatarUrl = gender === "female" ? "/female_avatar.png" : "/male_avatar.png";
+  const name      = profile?.full_name || profile?.email?.split("@")[0] || "My Profile";
 
   return (
     <>
-      <div className="h-8 w-8 flex items-center justify-center rounded-full bg-gradient-to-br from-primary/10 to-secondary/10 ring-1 ring-primary/20 text-lg shrink-0">
-        {emoji}
+      <div className="h-9 w-9 rounded-full overflow-hidden ring-2 ring-primary/20 shrink-0 bg-black/5">
+        <img src={avatarUrl} alt={gender + " avatar"} className="h-full w-full object-cover" />
       </div>
       <div className="flex flex-col min-w-0">
         <span className="text-foreground group-hover:text-primary transition-colors truncate">{name}</span>

@@ -34,10 +34,10 @@ const BG_COLORS: { id: BgColor; hex: string; label: string }[] = [
   { id: "4f46e5", hex: "#4F46E5", label: "Indigo"   },
 ];
 
-// Male silhouette = user-provided image, Female = generated
+// Avatar images from public folder
 const AVATAR_URLS: Record<Gender, string> = {
-  male:   "/male_avatar.svg",
-  female: "/female_avatar.svg",
+  male:   "/male_avatar.png",
+  female: "/female_avatar.png",
 };
 
 
@@ -421,26 +421,8 @@ export default function SettingsContent({ user, profile }: Props) {
                         </Row>
                       </Section>
 
-                      <Section title="Your Stored Data" desc="Data ScanRadar stores about you">
-                        <div className="space-y-2">
-                          {[
-                            { label: "Username scans",          table: "scans"                    },
-                            { label: "Identity scans",          table: "identity_scans"           },
-                            { label: "Mobile number scans",     table: "phone_scans"              },
-                            { label: "Risk score history",      table: "risk_scores"              },
-                            { label: "AI advisor conversations",table: "advisor_conversations"    },
-                            { label: "Notifications",           table: "notifications"            },
-                            { label: "Profile settings",        table: "profiles"                 },
-                          ].map((item) => (
-                            <div key={item.label} className="flex items-center justify-between rounded-xl bg-black/5 px-3 py-2 text-sm">
-                              <span className="text-foreground font-medium">{item.label}</span>
-                              <span className="text-xs text-muted-foreground font-mono">{item.table}</span>
-                            </div>
-                          ))}
-                        </div>
-                      </Section>
-
                       <SaveButton saving={saving} onClick={handleSave} />
+
                     </motion.div>
                   )}
 

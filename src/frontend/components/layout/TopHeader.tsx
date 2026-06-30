@@ -6,6 +6,7 @@ import type { User as SupabaseUser } from "@supabase/supabase-js";
 import NotificationBell from "./NotificationBell";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { createClient } from "@/backend/db/client";
 
 interface TopHeaderProps {
   user: SupabaseUser;
@@ -19,10 +20,24 @@ interface SearchResult {
 }
 
 export default function TopHeader({ user, onMenuClick }: TopHeaderProps) {
-  const router = useRouter();
+  const router   = useRouter();
+  const supabase = createClient();
   const displayName =
     user.user_metadata?.full_name || user.email?.split("@")[0] || "User";
-  const avatarInitial = displayName.charAt(0).toUpperCase();
+
+  // ── Fetch avatar config
+  const [avatarGender, setAvatarGender] = useState<"male" | "female">("male");
+  useEffect(() => {
+    (async () => {
+      const { data } = await supabase
+        .from("profiles")
+        .select("avatar_config")
+        .eq("id", user.id)
+        .single();
+      if (data?.avatar_config?.gender) setAvatarGender(data.avatar_config.gender);
+    })();
+  }, [user.id]);
+  const avatarUrl = avatarGender === "female" ? "/female_avatar.png" : "/male_avatar.png";
 
   const [query, setQuery]       = useState("");
   const [results, setResults]   = useState<SearchResult | null>(null);
@@ -176,8 +191,8 @@ export default function TopHeader({ user, onMenuClick }: TopHeaderProps) {
           <div className="hidden lg:block lg:h-6 lg:w-px lg:bg-border" aria-hidden="true" />
           <div className="flex items-center gap-x-3">
             <span className="sr-only">Your profile</span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-primary/20 to-secondary/20 ring-2 ring-primary/20 text-sm font-bold text-primary">
-              {avatarInitial}
+            <div className="h-8 w-8 rounded-full overflow-hidden ring-2 ring-primary/20 shrink-0 bg-black/5">
+              <img src={avatarUrl} alt={avatarGender + " avatar"} className="h-full w-full object-cover" />
             </div>
             <span className="hidden lg:flex lg:flex-col">
               <span className="text-sm font-semibold leading-5 text-foreground">{displayName}</span>
